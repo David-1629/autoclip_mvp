@@ -13,7 +13,7 @@
   overflow: hidden;
   background: var(--moly-ivory);
   color: var(--moly-ink);
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .moly-page a { color: inherit; text-decoration: none; }
@@ -40,6 +40,14 @@
   letter-spacing: .16em;
 }
 
+.moly-brand-button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
 .moly-brand-mark {
   width: 38px;
   height: 38px;
@@ -62,6 +70,7 @@
 
 .moly-nav-links a { transition: color .2s ease; }
 .moly-nav-links a:hover { color: var(--moly-gold-dark); }
+.moly-nav-links button { display: none; }
 
 .moly-nav-actions {
   justify-self: end;
@@ -193,8 +202,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  background: transparent;
   border-bottom: 1px solid var(--moly-line);
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
   padding-bottom: 5px;
+  color: inherit;
+  cursor: pointer;
   font-size: 13px;
   font-weight: 600;
 }
@@ -435,6 +450,97 @@
 
 .moly-footer .moly-brand-mark { border-color: #d1b984; color: #d1b984; }
 
+.moly-page button:focus-visible,
+.moly-page a:focus-visible,
+.moly-page input:focus-visible {
+  outline: 2px solid var(--moly-gold-dark);
+  outline-offset: 3px;
+}
+
+.moly-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(37, 35, 31, .42);
+  backdrop-filter: blur(8px);
+}
+
+.moly-dialog {
+  position: relative;
+  width: min(480px, 100%);
+  padding: 38px;
+  border: 1px solid var(--moly-line);
+  background: var(--moly-ivory);
+  box-shadow: 0 24px 80px rgba(37, 35, 31, .22);
+}
+
+.moly-dialog h2 {
+  margin: 0 0 24px;
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+  font-weight: 500;
+}
+
+.moly-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--moly-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--moly-ink);
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.moly-dialog label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--moly-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.moly-dialog input {
+  width: 100%;
+  height: 52px;
+  border: 1px solid var(--moly-line);
+  border-radius: 0;
+  background: white;
+  color: var(--moly-ink);
+  padding: 0 15px;
+  font: inherit;
+}
+
+.moly-dialog-empty {
+  color: var(--moly-muted);
+  line-height: 1.7;
+}
+
+.moly-dialog-products {
+  display: grid;
+  gap: 8px;
+}
+
+.moly-dialog-products button {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--moly-line);
+  background: transparent;
+  color: var(--moly-ink);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
 @media (max-width: 900px) {
   .moly-nav {
     height: 70px;
@@ -472,6 +578,17 @@
 
   .moly-nav-links.is-open { display: flex; }
   .moly-nav-links a { width: 100%; padding: 13px 0; }
+  .moly-nav-links button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--moly-ink);
+    padding: 13px 0;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+  }
   .moly-nav-actions { display: none; }
   .moly-hero { grid-template-columns: 1fr; }
   .moly-hero-copy { padding: 58px 24px 48px; }
@@ -512,4 +629,6 @@
   .moly-section-heading > .moly-text-button { display: none; }
   .moly-gifts { min-height: 280px; padding: 50px 20px; }
   .moly-gifts h2 { max-width: 330px; }
+  .moly-dialog { padding: 32px 22px 24px; }
+  .moly-dialog h2 { font-size: 32px; }
 }

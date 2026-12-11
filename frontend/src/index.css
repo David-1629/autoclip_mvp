@@ -10,13 +10,13 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #0f0f0f;
-  color: #ffffff;
+  background-color: #fcfaf5;
+  color: #25231f;
 }
 
 #root {
   min-height: 100vh;
-  background-color: #0f0f0f;
+  background-color: #fcfaf5;
 }
 
 .ant-layout {
