@@ -1,386 +1,166 @@
-import React, { useState, useEffect } from 'react'
-import { 
-  Layout, 
-  Typography, 
-  Select, 
-  Spin, 
-  Empty,
-  message 
-} from 'antd'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import ProjectCard from '../components/ProjectCard'
-import FileUpload from '../components/FileUpload'
-import BilibiliDownload from '../components/BilibiliDownload'
+import './HomePage.css'
 
-import { projectApi } from '../services/api'
-import { Project, useProjectStore } from '../store/useProjectStore'
-import { useProjectPolling } from '../hooks/useProjectPolling'
+const products = [
+  {
+    name: 'Etoile Heart Necklace',
+    category: 'Necklaces',
+    price: '$68',
+    image: '/moly-heart.svg',
+  },
+  {
+    name: 'Pearl Drop Pendant',
+    category: 'Pearls',
+    price: '$84',
+    image: '/moly-pearl.svg',
+  },
+  {
+    name: 'Golden Eternity Ring',
+    category: 'Rings',
+    price: '$74',
+    image: '/moly-ring.svg',
+  },
+]
 
-const { Content } = Layout
-const { Title, Text } = Typography
-const { Option } = Select
+const SearchIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+)
+
+const BagIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+)
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate()
-  const { projects, setProjects, deleteProject, loading, setLoading } = useProjectStore()
-  const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [activeTab, setActiveTab] = useState<'upload' | 'bilibili'>('upload')
-
-  // 使用项目轮询Hook
-  const { refreshNow } = useProjectPolling({
-    onProjectsUpdate: (updatedProjects) => {
-      setProjects(updatedProjects || [])
-    },
-    enabled: true,
-    interval: 10000 // 10秒轮询一次
-  })
-
-  useEffect(() => {
-    loadProjects()
-  }, [])
-
-  const loadProjects = async () => {
-    setLoading(true)
-    try {
-      // 从后端API获取真实项目数据
-      const projects = await projectApi.getProjects()
-      setProjects(projects || [])
-    } catch (error) {
-      message.error('加载项目失败')
-      console.error('Load projects error:', error)
-      // 如果API调用失败，设置空数组
-      setProjects([])
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleDeleteProject = async (id: string) => {
-    try {
-      await projectApi.deleteProject(id)
-      deleteProject(id)
-      message.success('项目删除成功')
-    } catch (error) {
-      message.error('删除项目失败')
-      console.error('Delete project error:', error)
-    }
-  }
-
-  const handleRetryProject = async () => {
-    // 重新加载项目列表以获取最新状态
-    await loadProjects()
-  }
-
-  const handleStartProcessing = async (projectId: string) => {
-    try {
-      await projectApi.startProcessing(projectId)
-      message.success('项目已开始处理，请稍等片刻查看进度')
-      // 立即刷新项目列表以显示最新状态
-      setTimeout(async () => {
-        try {
-          await refreshNow()
-        } catch (refreshError) {
-          console.error('Failed to refresh after starting processing:', refreshError)
-        }
-      }, 1000)
-    } catch (error: unknown) {
-      const errorMessage = (error as { userMessage?: string })?.userMessage || '启动处理失败'
-      message.error(errorMessage)
-      console.error('Start processing error:', error)
-      
-      // 如果是超时错误，提示用户项目可能仍在处理
-      if ((error as { code?: string; message?: string })?.code === 'ECONNABORTED' || (error as { code?: string; message?: string })?.message?.includes('timeout')) {
-        message.info('请求超时，但项目可能已开始处理，请查看项目状态', 5)
-        // 延迟刷新项目列表
-        setTimeout(async () => {
-          try {
-            await refreshNow()
-          } catch (refreshError) {
-            console.error('Failed to refresh after timeout:', refreshError)
-          }
-        }, 3000)
-      }
-    }
-  }
-
-  const handleProjectCardClick = (project: Project) => {
-    // 直接导航到项目详情页，无论什么状态
-    navigate(`/project/${project.id}`)
-  }
-
-  const filteredProjects = projects
-    .filter(project => {
-      const matchesStatus = statusFilter === 'all' || project.status === statusFilter
-      return matchesStatus
-    })
-    .sort((a, b) => {
-      // 按创建时间倒序排列，最新的在前面
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    })
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <Layout style={{ 
-      minHeight: '100vh', 
-      background: '#0f0f0f'
-    }}>
-      <Content style={{ padding: '40px 24px', position: 'relative' }}>
-        <div style={{ maxWidth: '1600px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          {/* 文件上传区域 */}
-          <div style={{ 
-            marginBottom: '48px',
-            marginTop: '20px',
-            display: 'flex',
-            justifyContent: 'center'
-          }}>
-            <div style={{
-              width: '100%',
-              maxWidth: '800px',
-              background: 'rgba(26, 26, 46, 0.8)',
-              backdropFilter: 'blur(20px)',
-              borderRadius: '16px',
-              border: '1px solid rgba(79, 172, 254, 0.2)',
-              padding: '20px',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05)'
-            }}>
-              {/* 标签页切换 */}
-              <div style={{
-                display: 'flex',
-                marginBottom: '16px',
-                borderRadius: '8px',
-                background: 'rgba(0, 0, 0, 0.3)',
-                padding: '3px'
-              }}>
-                 <button 
-                   style={{
-                     flex: 1,
-                     padding: '12px 24px',
-                     borderRadius: '8px',
-                     background: activeTab === 'bilibili' ? 'rgba(79, 172, 254, 0.2)' : 'transparent',
-                     color: activeTab === 'bilibili' ? '#4facfe' : '#cccccc',
-                     cursor: 'pointer',
-                     fontSize: '16px',
-                     fontWeight: 600,
-                     transition: 'all 0.3s ease',
-                     border: activeTab === 'bilibili' ? '1px solid rgba(79, 172, 254, 0.4)' : '1px solid transparent'
-                   }}
-                   onClick={() => setActiveTab('bilibili')}
-                 >
-                   📺 链接导入
-                 </button>
-                <button 
-                   style={{
-                     flex: 1,
-                     padding: '12px 24px',
-                     borderRadius: '8px',
-                     background: activeTab === 'upload' ? 'rgba(79, 172, 254, 0.2)' : 'transparent',
-                     color: activeTab === 'upload' ? '#4facfe' : '#cccccc',
-                     cursor: 'pointer',
-                     fontSize: '16px',
-                     fontWeight: 600,
-                     transition: 'all 0.3s ease',
-                     border: activeTab === 'upload' ? '1px solid rgba(79, 172, 254, 0.4)' : '1px solid transparent'
-                   }}
-                   onClick={() => setActiveTab('upload')}
-                 >
-                   📁 文件导入
-                 </button>
-              </div>
-              
-              {/* 内容区域 */}
-              <div>
-                {activeTab === 'bilibili' && (
-                  <BilibiliDownload onDownloadSuccess={async (projectId: string) => {
-                    // 处理完成后刷新项目列表
-                    await loadProjects()
-                    
-                    // 延迟一下再开始处理，确保项目状态已更新
-                    setTimeout(async () => {
-                      try {
-                        await handleStartProcessing(projectId)
-                      } catch (error) {
-                        // 如果启动处理失败，至少确保项目列表是最新的
-                        console.error('Failed to start processing after download:', error)
-                        loadProjects()
-                      }
-                    }, 500)
-                  }} />
-                )}
-                {activeTab === 'upload' && (
-                  <FileUpload onUploadSuccess={async (projectId: string) => {
-                    // 处理完成后刷新项目列表
-                    await loadProjects()
-                    
-                    // 延迟一下再开始处理，确保项目状态已更新
-                    setTimeout(async () => {
-                      try {
-                        await handleStartProcessing(projectId)
-                      } catch (error) {
-                        // 如果启动处理失败，至少确保项目列表是最新的
-                        console.error('Failed to start processing after upload:', error)
-                        loadProjects()
-                      }
-                    }, 500)
-                  }} />
-                )}
-              </div>
-            </div>
+    <main className="moly-page">
+      <nav className="moly-nav" aria-label="Main navigation">
+        <a className="moly-brand" href="#" aria-label="Moly home">
+          <span className="moly-brand-mark">M</span>
+          <span>MOLY</span>
+        </a>
+
+        <button
+          className="moly-menu-button"
+          type="button"
+          aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span /><span />
+        </button>
+
+        <div className={`moly-nav-links ${menuOpen ? 'is-open' : ''}`}>
+          <a href="#collection" onClick={() => setMenuOpen(false)}>Collection</a>
+          <a href="#story" onClick={() => setMenuOpen(false)}>Our story</a>
+          <a href="#gifts" onClick={() => setMenuOpen(false)}>Gifts</a>
+        </div>
+
+        <div className="moly-nav-actions">
+          <button type="button" aria-label="Search"><SearchIcon /></button>
+          <button type="button" aria-label="Shopping bag"><BagIcon /><span>0</span></button>
+          <button className="moly-admin-link" type="button" onClick={() => navigate('/settings')}>Studio</button>
+        </div>
+      </nav>
+
+      <section className="moly-hero">
+        <div className="moly-hero-copy">
+          <p className="moly-eyebrow"><span /> New collection 2026</p>
+          <h1>Jewelry with<br/><em>a tender soul.</em></h1>
+          <p className="moly-hero-text">
+            Delicate pieces made to hold your stories, celebrate your everyday,
+            and stay close to the heart.
+          </p>
+          <div className="moly-hero-actions">
+            <a className="moly-primary-button" href="#collection">Shop the collection</a>
+            <a className="moly-text-button" href="#story">Discover Moly <span>↗</span></a>
           </div>
+        </div>
 
-          {/* 项目管理区域 */}
-          <div style={{
-            background: 'rgba(26, 26, 46, 0.7)',
-            backdropFilter: 'blur(20px)',
-            borderRadius: '24px',
-            border: '1px solid rgba(79, 172, 254, 0.15)',
-            padding: '32px',
-            marginBottom: '32px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.03)'
-          }}>
-            {/* 项目列表标题区域 */}
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'space-between', 
-              alignItems: 'center',
-              marginBottom: '24px',
-              paddingBottom: '16px',
-              borderBottom: '1px solid rgba(79, 172, 254, 0.1)'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <Title 
-                  level={2} 
-                  style={{ 
-                    margin: 0,
-                    color: '#ffffff',
-                    fontSize: '24px',
-                    fontWeight: 600,
-                    background: 'linear-gradient(135deg, #ffffff 0%, #cccccc 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text'
-                  }}
-                >
-                  我的项目
-                </Title>
-                <div style={{
-                  padding: '8px 16px',
-                  background: 'rgba(79, 172, 254, 0.1)',
-                  borderRadius: '20px',
-                  border: '1px solid rgba(79, 172, 254, 0.3)',
-                  backdropFilter: 'blur(10px)'
-                }}>
-                  <Text style={{ color: '#4facfe', fontWeight: 600, fontSize: '14px' }}>
-                    共 {filteredProjects.length} 个项目
-                  </Text>
-                </div>
-              </div>
-              
-              {/* 状态筛选移到右侧 */}
-              <div style={{ 
-                display: 'flex', 
-                alignItems: 'center'
-              }}>
-                <Select
-                  placeholder="选择状态"
-                  value={statusFilter}
-                  onChange={setStatusFilter}
-                  style={{ 
-                    minWidth: '140px',
-                    height: '36px',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(79, 172, 254, 0.2)',
-                    borderRadius: '8px',
-                    color: '#ffffff',
-                    fontSize: '14px'
-                  }}
-                  dropdownStyle={{
-                    background: 'rgba(26, 26, 46, 0.95)',
-                    border: '1px solid rgba(79, 172, 254, 0.3)',
-                    borderRadius: '8px',
-                    backdropFilter: 'blur(20px)',
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
-                  }}
-                  suffixIcon={
-                    <span style={{ 
-                      color: '#8c8c8c', 
-                      fontSize: '10px',
-                      transition: 'all 0.2s ease'
-                    }}>
-                      ⌄
-                    </span>
-                  }
-                  allowClear
-                >
-                  <Option value="all" style={{ color: '#ffffff' }}>全部状态</Option>
-                  <Option value="completed" style={{ color: '#52c41a' }}>已完成</Option>
-                  <Option value="processing" style={{ color: '#1890ff' }}>处理中</Option>
-                  <Option value="error" style={{ color: '#ff4d4f' }}>处理失败</Option>
-                </Select>
-              </div>
-            </div>
+        <div className="moly-hero-visual">
+          <div className="moly-hero-frame">
+            <img
+              src="/moly-hero.svg"
+              alt="Gold jewelry arranged on a soft neutral surface"
+            />
+          </div>
+          <div className="moly-float-card moly-float-card-top">
+            <span className="moly-heart">♡</span>
+            <div><strong>Made to cherish</strong><small>Everyday elegance</small></div>
+          </div>
+          <div className="moly-float-card moly-float-card-bottom">
+            <span>925</span>
+            <div><strong>Sterling silver</strong><small>18k gold finish</small></div>
+          </div>
+        </div>
+      </section>
 
-            {/* 项目列表内容 */}
-             <div>
-               {loading ? (
-                 <div style={{ 
-                   textAlign: 'center', 
-                   padding: '60px 0',
-                   background: '#262626',
-                   borderRadius: '12px',
-                   border: '1px solid #404040'
-                 }}>
-                   <Spin size="large" />
-                   <div style={{ 
-                     marginTop: '20px', 
-                     color: '#cccccc',
-                     fontSize: '16px'
-                   }}>
-                     正在加载项目列表...
-                   </div>
-                 </div>
-               ) : filteredProjects.length === 0 ? (
-                 <div style={{
-                   textAlign: 'center',
-                   padding: '60px 0',
-                   background: '#262626',
-                   borderRadius: '12px',
-                   border: '1px solid #404040'
-                 }}>
-                   <Empty
-                     image={Empty.PRESENTED_IMAGE_SIMPLE}
-                     description={
-                       <div>
-                         <Text type="secondary">
-                           {projects.length === 0 ? '还没有项目，请使用上方的导入区域创建第一个项目' : '没有找到匹配的项目'}
-                         </Text>
-                       </div>
-                     }
-                   />
-                 </div>
-               ) : (
-                 <div style={{
-                   display: 'grid',
-                   gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                   gap: '16px',
-                   justifyContent: 'start',
-                   padding: '6px 0'
-                 }}>
-                   {filteredProjects.map((project: Project) => (
-                     <div key={project.id} style={{ position: 'relative', zIndex: 1 }}>
-                       <ProjectCard 
-                         project={project} 
-                         onDelete={handleDeleteProject}
-                         onRetry={handleRetryProject}
-                         onClick={() => handleProjectCardClick(project)}
-                       />
-                     </div>
-                   ))}
-                 </div>
-               )}
-             </div>
-           </div>
-         </div>
-      </Content>
-    </Layout>
+      <section className="moly-marquee" aria-label="Brand qualities">
+        <span>Timeless design</span><b>✦</b>
+        <span>Thoughtful details</span><b>✦</b>
+        <span>Made for every day</span><b>✦</b>
+        <span>Gift-ready packaging</span>
+      </section>
+
+      <section className="moly-collection" id="collection">
+        <div className="moly-section-heading">
+          <div>
+            <p className="moly-eyebrow"><span /> Curated for you</p>
+            <h2>Our favorites</h2>
+          </div>
+          <a className="moly-text-button" href="#collection">View all pieces <span>→</span></a>
+        </div>
+
+        <div className="moly-product-grid">
+          {products.map((product, index) => (
+            <article className="moly-product-card" key={product.name}>
+              <div className="moly-product-image">
+                <img src={product.image} alt={product.name} />
+                {index === 0 && <span className="moly-badge">Best seller</span>}
+                <button type="button" aria-label={`Add ${product.name} to bag`}>♡</button>
+              </div>
+              <div className="moly-product-info">
+                <div><p>{product.category}</p><h3>{product.name}</h3></div>
+                <strong>{product.price}</strong>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="moly-story" id="story">
+        <div className="moly-story-image">
+          <img
+            src="/moly-ring.svg"
+            alt="Gold ring displayed in a jewelry setting"
+          />
+        </div>
+        <div className="moly-story-copy">
+          <p className="moly-eyebrow"><span /> The Moly feeling</p>
+          <h2>Small details.<br/><em>Deep meaning.</em></h2>
+          <p>
+            We create modern heirlooms with warm metals, gentle curves, and just
+            enough sparkle. Beautiful alone, even more personal when they become yours.
+          </p>
+          <a className="moly-primary-button moly-primary-button-dark" href="#gifts">Explore the story</a>
+        </div>
+      </section>
+
+      <section className="moly-gifts" id="gifts">
+        <p className="moly-eyebrow"><span /> Something special</p>
+        <h2>For moments worth keeping</h2>
+        <a className="moly-primary-button" href="#collection">Find a gift</a>
+      </section>
+
+      <footer className="moly-footer">
+        <a className="moly-brand" href="#"><span className="moly-brand-mark">M</span><span>MOLY</span></a>
+        <p>Fine details for everyday stories.</p>
+        <div><a href="#collection">Shop</a><a href="#story">About</a><a href="/settings">Studio</a></div>
+      </footer>
+    </main>
   )
 }
 
