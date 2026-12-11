@@ -1,0 +1,515 @@
+:root {
+  --moly-cream: #f7f3eb;
+  --moly-ivory: #fcfaf5;
+  --moly-gold: #bd9a58;
+  --moly-gold-dark: #9a7b42;
+  --moly-ink: #25231f;
+  --moly-muted: #77736a;
+  --moly-line: #ded8cc;
+}
+
+.moly-page {
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--moly-ivory);
+  color: var(--moly-ink);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.moly-page a { color: inherit; text-decoration: none; }
+
+.moly-nav {
+  height: 82px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 clamp(24px, 5vw, 76px);
+  background: rgba(252, 250, 245, .92);
+  border-bottom: 1px solid rgba(37, 35, 31, .08);
+  position: relative;
+  z-index: 20;
+}
+
+.moly-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+  letter-spacing: .16em;
+}
+
+.moly-brand-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--moly-gold);
+  border-radius: 50%;
+  color: var(--moly-gold-dark);
+  font-size: 19px;
+  letter-spacing: 0;
+}
+
+.moly-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.moly-nav-links a { transition: color .2s ease; }
+.moly-nav-links a:hover { color: var(--moly-gold-dark); }
+
+.moly-nav-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.moly-nav-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--moly-ink);
+  cursor: pointer;
+  position: relative;
+}
+
+.moly-nav-actions button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.moly-nav-actions button:nth-child(2) span {
+  position: absolute;
+  right: -7px;
+  top: -8px;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--moly-gold);
+  color: white;
+  font-size: 9px;
+}
+
+.moly-admin-link {
+  margin-left: 6px;
+  padding: 9px 15px;
+  border: 1px solid var(--moly-line) !important;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.moly-menu-button { display: none; }
+
+.moly-hero {
+  min-height: 660px;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  background: var(--moly-cream);
+}
+
+.moly-hero-copy {
+  align-self: center;
+  padding: 70px 8% 70px clamp(24px, 8vw, 130px);
+}
+
+.moly-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: var(--moly-gold-dark);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.moly-eyebrow span {
+  width: 32px;
+  height: 1px;
+  background: var(--moly-gold);
+}
+
+.moly-hero h1 {
+  max-width: 620px;
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px, 6vw, 86px);
+  font-weight: 500;
+  line-height: .99;
+  letter-spacing: -.045em;
+}
+
+.moly-hero h1 em,
+.moly-story h2 em {
+  color: var(--moly-gold-dark);
+  font-weight: 500;
+}
+
+.moly-hero-text {
+  max-width: 470px;
+  margin: 28px 0 32px;
+  color: var(--moly-muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.moly-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.moly-primary-button {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  border: 1px solid var(--moly-gold-dark);
+  background: var(--moly-gold-dark);
+  color: white !important;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.moly-primary-button:hover {
+  transform: translateY(-2px);
+  background: #886936;
+}
+
+.moly-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--moly-line);
+  padding-bottom: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.moly-text-button span { color: var(--moly-gold-dark); font-size: 16px; }
+.moly-hero-visual { min-width: 0; position: relative; background: #e7e1d5; }
+.moly-hero-frame, .moly-hero-frame img { width: 100%; height: 100%; }
+.moly-hero-frame { overflow: hidden; }
+
+.moly-hero-frame img {
+  display: block;
+  object-fit: cover;
+  object-position: 50% 52%;
+  filter: saturate(.72) sepia(.08);
+}
+
+.moly-float-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 190px;
+  padding: 14px 16px;
+  background: rgba(252, 250, 245, .94);
+  box-shadow: 0 16px 40px rgba(67, 55, 35, .12);
+  backdrop-filter: blur(10px);
+}
+
+.moly-float-card-top { top: 60px; right: 38px; }
+.moly-float-card-bottom { left: 38px; bottom: 46px; }
+.moly-float-card strong, .moly-float-card small { display: block; }
+.moly-float-card strong { font-family: 'Playfair Display', serif; font-size: 14px; }
+.moly-float-card small { margin-top: 3px; color: var(--moly-muted); font-size: 10px; }
+
+.moly-heart {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d7b9ae;
+  border-radius: 50%;
+  color: #ad7568;
+  font-size: 20px;
+}
+
+.moly-float-card-bottom > span {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--moly-gold);
+  color: white;
+  font-family: 'Playfair Display', serif;
+  font-size: 11px;
+}
+
+.moly-marquee {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 20px;
+  padding: 18px clamp(20px, 5vw, 70px);
+  border-top: 1px solid var(--moly-line);
+  border-bottom: 1px solid var(--moly-line);
+  background: var(--moly-ivory);
+  color: var(--moly-muted);
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+}
+
+.moly-marquee b { color: var(--moly-gold); font-size: 9px; }
+
+.moly-collection {
+  padding: 100px clamp(24px, 7vw, 110px);
+  background: var(--moly-ivory);
+}
+
+.moly-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 34px;
+}
+
+.moly-section-heading h2,
+.moly-story h2,
+.moly-gifts h2 {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+
+.moly-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.moly-product-card { min-width: 0; }
+
+.moly-product-image {
+  height: 440px;
+  position: relative;
+  overflow: hidden;
+  background: #eee8dc;
+}
+
+.moly-product-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.moly-product-card:hover .moly-product-image img { transform: scale(1.035); }
+
+.moly-product-image button {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(252, 250, 245, .9);
+  color: var(--moly-ink);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.moly-badge {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 8px 11px;
+  background: var(--moly-ivory);
+  color: var(--moly-gold-dark);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.moly-product-info {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  padding-top: 17px;
+}
+
+.moly-product-info p {
+  margin: 0 0 5px;
+  color: var(--moly-gold-dark);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.moly-product-info h3 {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.moly-product-info strong { font-size: 14px; font-weight: 600; }
+
+.moly-story {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  min-height: 560px;
+  background: var(--moly-cream);
+}
+
+.moly-story-image, .moly-story-image img { width: 100%; height: 100%; }
+.moly-story-image { max-height: 620px; overflow: hidden; }
+.moly-story-image img { display: block; object-fit: cover; filter: saturate(.75); }
+
+.moly-story-copy {
+  align-self: center;
+  max-width: 520px;
+  padding: 70px clamp(30px, 7vw, 100px);
+}
+
+.moly-story-copy > p:not(.moly-eyebrow) {
+  margin: 26px 0 30px;
+  color: var(--moly-muted);
+  line-height: 1.8;
+}
+
+.moly-primary-button-dark { background: var(--moly-ink); border-color: var(--moly-ink); }
+
+.moly-gifts {
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(189,154,88,.12), transparent 18%),
+    radial-gradient(circle at 80% 50%, rgba(189,154,88,.12), transparent 18%),
+    var(--moly-ivory);
+}
+
+.moly-gifts .moly-eyebrow { margin-bottom: 14px; }
+.moly-gifts h2 { margin-bottom: 30px; font-size: clamp(38px, 4vw, 58px); }
+
+.moly-footer {
+  min-height: 150px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 30px clamp(24px, 7vw, 110px);
+  background: var(--moly-ink);
+  color: #f8f4ec;
+}
+
+.moly-footer p {
+  color: #b9b4aa;
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+}
+
+.moly-footer > div {
+  justify-self: end;
+  display: flex;
+  gap: 24px;
+  font-size: 12px;
+}
+
+.moly-footer .moly-brand-mark { border-color: #d1b984; color: #d1b984; }
+
+@media (max-width: 900px) {
+  .moly-nav {
+    height: 70px;
+    grid-template-columns: 1fr auto;
+    padding: 0 20px;
+  }
+
+  .moly-menu-button {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid var(--moly-line);
+    border-radius: 50%;
+  }
+
+  .moly-menu-button span { width: 16px; height: 1px; background: var(--moly-ink); }
+
+  .moly-nav-links {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 12px 20px 18px;
+    background: var(--moly-ivory);
+    border-bottom: 1px solid var(--moly-line);
+  }
+
+  .moly-nav-links.is-open { display: flex; }
+  .moly-nav-links a { width: 100%; padding: 13px 0; }
+  .moly-nav-actions { display: none; }
+  .moly-hero { grid-template-columns: 1fr; }
+  .moly-hero-copy { padding: 58px 24px 48px; }
+  .moly-hero h1 { font-size: clamp(48px, 15vw, 72px); }
+  .moly-hero-visual { height: 520px; }
+  .moly-float-card-top { top: 24px; right: 18px; }
+  .moly-float-card-bottom { left: 18px; bottom: 24px; }
+  .moly-marquee { overflow: hidden; justify-content: flex-start; white-space: nowrap; }
+  .moly-marquee span:nth-of-type(n+4), .moly-marquee b:nth-of-type(n+3) { display: none; }
+  .moly-collection { padding: 72px 20px; }
+  .moly-product-grid { grid-template-columns: 1fr; }
+  .moly-product-image { height: min(520px, 112vw); }
+  .moly-story { grid-template-columns: 1fr; }
+  .moly-story-image { height: 430px; }
+  .moly-story-copy { max-width: none; padding: 64px 24px; }
+
+  .moly-footer {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    text-align: center;
+  }
+
+  .moly-footer .moly-brand, .moly-footer > div { justify-self: center; }
+}
+
+@media (max-width: 520px) {
+  .moly-brand { font-size: 18px; }
+  .moly-brand-mark { width: 34px; height: 34px; }
+  .moly-hero-copy { padding-top: 46px; }
+  .moly-hero-actions { align-items: stretch; flex-direction: column; gap: 18px; }
+  .moly-primary-button { width: 100%; }
+  .moly-text-button { align-self: flex-start; }
+  .moly-hero-visual { height: 430px; }
+  .moly-float-card { min-width: 170px; }
+  .moly-float-card-top { display: none; }
+  .moly-marquee { min-height: 58px; font-size: 12px; }
+  .moly-section-heading { align-items: start; }
+  .moly-section-heading > .moly-text-button { display: none; }
+  .moly-gifts { min-height: 280px; padding: 50px 20px; }
+  .moly-gifts h2 { max-width: 330px; }
+}

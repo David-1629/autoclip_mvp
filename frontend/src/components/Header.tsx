@@ -10,6 +10,10 @@ const Header: React.FC = () => {
   const location = useLocation()
   const isHomePage = location.pathname === '/'
 
+  if (isHomePage) {
+    return null
+  }
+
   return (
     <AntHeader 
       className="glass-effect"
